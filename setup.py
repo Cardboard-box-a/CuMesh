@@ -60,6 +60,10 @@ else:
 if IS_HIP:
     archs = os.getenv("GPU_ARCHS", "native").split(";")
     nvcc_flags += [f"--offload-arch={arch}" for arch in archs]
+    # Force ROCm 7.11 HIP headers; system /usr/include/hip (HIP 5.7) causes
+    # __AMDGCN_WAVEFRONT_SIZE / __hip_assert conflicts with ROCm 7.11 rocprim.
+    _rocm_path = os.getenv("ROCM_PATH", "/opt/rocm/core-7.11")
+    nvcc_flags += [f"--hip-path={_rocm_path}"]
 else:
     # CUDA only
     if IS_WINDOWS:
@@ -115,10 +119,11 @@ ext_modules = [
         ],
         extra_compile_args={
             "cxx": cxx_flags,
-            "nvcc": nvcc_flags + [
+            "nvcc": nvcc_flags + ([
                 # The following definitions must be undefined
                 # since we need half-precision operation.
                 "--extended-lambda",
+            ] if not IS_HIP else []) + [
                 "-U__CUDA_NO_HALF_OPERATORS__",
                 "-U__CUDA_NO_HALF_CONVERSIONS__",
                 "-U__CUDA_NO_HALF2_OPERATORS__",

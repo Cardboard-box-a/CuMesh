@@ -323,7 +323,7 @@ static void get_chart_connectivity(
     CUDA_CHECK(cudaFree(cu_raw_lengths));
 	
     #if CUDART_VERSION >= 12090
-        auto reduce_op = ::cuda::std::plus();
+        auto reduce_op = ::std::plus();
     #else
         auto reduce_op = cub::Sum();
     #endif

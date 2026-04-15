@@ -241,6 +241,12 @@ public:
     void get_edges();
 
     /**
+     * Validate vertex data integrity.
+     * This is a debugging function that logs vertex statistics to a file.
+     */
+    void validate_vertices(const char* checkpoint_name);
+
+    /**
      * Get the edges of the mesh.
      * This function requires:
      * - edges

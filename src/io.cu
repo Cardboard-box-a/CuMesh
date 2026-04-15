@@ -112,22 +112,21 @@ void CuMesh::init(const torch::Tensor& vertices, const torch::Tensor& faces) {
     size_t num_faces = faces.size(0);
     this->vertices.resize(num_vertices);
     this->faces.resize(num_faces);
-    CUDA_CHECK(cudaMemcpy2D(
+
+    // FIX: Use cudaMemcpy instead of cudaMemcpy2D to avoid ROCm 7.11 + GFX1201 bugs
+    // This is a simple 1D contiguous copy, not a true 2D copy with different strides
+    // cudaMemcpy2D has known memory corruption issues on ROCm 7.x with this hardware
+    CUDA_CHECK(cudaMemcpy(
         this->vertices.ptr,
-        sizeof(float3),
         vertices.data_ptr<float>(),
-        sizeof(float) * 3,
-        sizeof(float) * 3,
-        num_vertices,
+        num_vertices * sizeof(float3),
         cudaMemcpyDeviceToDevice
     ));
-    CUDA_CHECK(cudaMemcpy2D(
+
+    CUDA_CHECK(cudaMemcpy(
         this->faces.ptr,
-        sizeof(int3),
         faces.data_ptr<int>(),
-        sizeof(int) * 3,
-        sizeof(int) * 3,
-        num_faces,
+        num_faces * sizeof(int3),
         cudaMemcpyDeviceToDevice
     ));
 }
